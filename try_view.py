@@ -38,8 +38,9 @@ window = window_size(maze)
 screen = pygame.display.set_mode(window)
 sprites = load_sprites()
 small_font = load_font(18)
-title_font = load_font(40)
+title_font = load_font(35)
 session = Session()
+cheat = ""
 running = True
 clock = pygame.time.Clock()
 pos = (10, 15)
@@ -69,6 +70,11 @@ while running:
         elif event.type == pygame.KEYDOWN and event.key == pygame.K_e:
             for ghost in game.ghosts:
                 ghost.get_eaten()
+        elif event.type == pygame.KEYDOWN and event.key == pygame.K_c:
+            if cheat:
+                cheat = ""
+            else:
+                cheat = "INVINCIBLE"
         elif event.type == pygame.KEYDOWN and event.key == pygame.K_LEFT:
             x, y = game.player.pos
             if can_move(game.maze, x, y, W):
@@ -99,7 +105,7 @@ while running:
             print(f"Caught! Lives left:{lives}")
             game.player.pos = pos
     draw(screen, game, sprites)
-    draw_hud(screen, session, small_font, title_font)
+    draw_hud(screen, session, small_font, title_font, cheat)
     pygame.display.flip()
 
 pygame.quit()
