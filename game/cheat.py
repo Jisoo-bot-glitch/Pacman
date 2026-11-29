@@ -1,42 +1,64 @@
-"""Cheat mode for the peer review: what is switched on"""
+"""Cheat mode for the peer review: only one mode is on at a time"""
 
 from dataclasses import dataclass
+
+NO_CHEAT = ''
+INVINCIBLE = 'INVINCIBLE'
+FREEZE = 'FREEZE'
+SPEED = 'SPEED'
 
 SPEED_FACTOR = 2.0
 
 
 @dataclass
 class Cheats:
-    """Cheats that stay on until pressed again
+    """The cheat mode that is on right now
 
-    Level skip and extra life are done once, so they are not here.
+    Only one mode at a time, so the evaluator always knows which one
+    works. Its name is shown in the HUD. Level skip and extra life are
+    done once, so they are not modes.
 
     Attributes:
-        invincible: ghosts can't catch the player,
-        freeze: ghosts don't move,
-        fast: the player moves SPEED_FACTOR times faster,
-        used: a cheat was pressed in this game, CHEAT stays on screen
+        mode: NO_CHEAT, INVINCIBLE, FREEZE or SPEED
     """
 
-    invincible: bool = False
-    freeze: bool = False
-    fast: bool = False
-    used: bool = False
+    mode: str = NO_CHEAT
 
-    def is_on(self) -> bool:
-        """Check if a cheat was used in this game, to show CHEAT
+    def switch(self, mode: str) -> None:
+        """Turn a mode on, or off if it is already on
+
+        Turning a new mode on turns the old one off.
+
+        Args:
+            mode: INVINCIBLE, FREEZE or SPEED
+        """
+        if self.mode == mode:
+            self.mode = NO_CHEAT
+        else:
+            self.mode = mode
+
+    def is_invincible(self) -> bool:
+        """Check if ghosts can't catch the player
 
         Returns:
-            True if any cheat was pressed at least once
+            True when INVINCIBLE is on
         """
-        return self.used or self.invincible or self.freeze or self.fast
+        return self.mode == INVINCIBLE
+
+    def is_frozen(self) -> bool:
+        """Check if ghosts don't move
+
+        Returns:
+            True when FREEZE is on
+        """
+        return self.mode == FREEZE
 
     def speed_factor(self) -> float:
         """Return how much faster the player moves
 
         Returns:
-            SPEED_FACTOR when fast is on, 1.0 otherwise
+            SPEED_FACTOR when SPEED is on, 1.0 otherwise
         """
-        if self.fast:
+        if self.mode == SPEED:
             return SPEED_FACTOR
         return 1.0

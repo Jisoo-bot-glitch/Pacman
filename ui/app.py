@@ -9,7 +9,7 @@ from data.highscore import add_score, load_highscores, save_highscores
 from game.actions import Action
 from game.game import PLAYING, WON, Game
 from game.maze_loader import MazeError
-from ui.game_view import MARGIN, draw, window_size
+from ui.game_view import draw, window_size
 from ui.hud import draw_hud
 from ui.input import game_actions
 from ui.screens.end_screen import SKIP, run_end_screen
@@ -24,7 +24,6 @@ logger = logging.getLogger(__name__)
 
 FPS = 60
 MAX_DT = 0.1
-CHEAT_COLOR = (255, 80, 80)
 TITLE = 'Chataigne Pacman'
 
 
@@ -59,7 +58,7 @@ class App:
             'normal': load_font(26),
             'small': load_font(18),
             'hud': load_font(18),
-            'title': load_font(40),
+            'title': load_font(35),
         }
         self.scores = load_highscores(config.highscore_filename)
 
@@ -89,19 +88,14 @@ class App:
             self.window = pygame.display.set_mode(size)
 
     def _draw(self, game: Game) -> None:
-        """Draw the maze, the HUD and CHEAT if a cheat was used
+        """Draw the maze and the HUD, with the cheat mode that is on
 
         Args:
             game: the running game
         """
         draw(self.window, game, self.sprites)
         draw_hud(self.window, game.session, self.fonts['hud'],
-                 self.fonts['title'])
-        if game.cheats.is_on():
-            text = self.fonts['small'].render('CHEAT', True, CHEAT_COLOR)
-            x = (self.window.get_width() - text.get_width()) // 2
-            y = self.window.get_height() - MARGIN
-            self.window.blit(text, (x, y))
+                 self.fonts['title'], game.cheats.mode)
         pygame.display.flip()
 
     def _play(self) -> str:
