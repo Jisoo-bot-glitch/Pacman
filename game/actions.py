@@ -4,7 +4,7 @@ from enum import Enum, auto
 
 
 class Action(Enum):
-    """ """
+    """Everything the player can ask during the game"""
     UP = auto()
     DOWN = auto()
     LEFT = auto()
