@@ -2,10 +2,12 @@
 import pygame
 from mazegenerator import MazeGenerator
 
-from game.ghost import Ghost
-from game.grid import Position
-from ui.sprites import load_sprites
+from game.ghost import Ghost, FRIGHTENED, CHASE
+from game.grid import Position, can_move, DIRECTIONS, E, N, S, W
+from ui.sprites import load_sprites, load_font
 from ui.game_view import window_size, draw
+from game.session import Session
+from ui.hud import draw_hud
 
 
 class FakePlayer:
@@ -28,15 +30,20 @@ class FakeGame:
         self.super_pacgums = super_pacgums
 
 
+lives = 3
 pygame.init()
 maze = MazeGenerator(size=(20, 20), seed=42).maze
 
 window = window_size(maze)
 screen = pygame.display.set_mode(window)
 sprites = load_sprites()
+small_font = load_font(18)
+title_font = load_font(40)
+session = Session()
 running = True
 clock = pygame.time.Clock()
 pos = (10, 15)
+start_pos = pos
 last_x = len(maze[0]) - 1
 last_y = len(maze) - 1
 ghosts = [
@@ -56,9 +63,43 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
+        elif event.type == pygame.KEYDOWN and event.key == pygame.K_f:
+            for ghost in game.ghosts:
+                ghost.frighten()
+        elif event.type == pygame.KEYDOWN and event.key == pygame.K_e:
+            for ghost in game.ghosts:
+                ghost.get_eaten()
+        elif event.type == pygame.KEYDOWN and event.key == pygame.K_LEFT:
+            x, y = game.player.pos
+            if can_move(game.maze, x, y, W):
+                dx, dy = DIRECTIONS[W]
+                game.player.pos = (x + dx, y + dy)
+        elif event.type == pygame.KEYDOWN and event.key == pygame.K_RIGHT:
+            x, y = game.player.pos
+            if can_move(game.maze, x, y, E):
+                dx, dy = DIRECTIONS[E]
+                game.player.pos = (x + dx, y + dy)
+        elif event.type == pygame.KEYDOWN and event.key == pygame.K_UP:
+            x, y = game.player.pos
+            if can_move(game.maze, x, y, N):
+                dx, dy = DIRECTIONS[N]
+                game.player.pos = (x + dx, y + dy)
+        elif event.type == pygame.KEYDOWN and event.key == pygame.K_DOWN:
+            x, y = game.player.pos
+            if can_move(game.maze, x, y, S):
+                dx, dy = DIRECTIONS[S]
+                game.player.pos = (x + dx, y + dy)
     for ghost in game.ghosts:
         ghost.update(game.maze, game.player.pos, dt)
+    for ghost in game.ghosts:
+        if ghost.pos == game.player.pos and ghost.state == FRIGHTENED:
+            ghost.get_eaten()
+        elif ghost.pos == game.player.pos and ghost.state == CHASE:
+            lives -= 1
+            print(f"Caught! Lives left:{lives}")
+            game.player.pos = pos
     draw(screen, game, sprites)
+    draw_hud(screen, session, small_font, title_font)
     pygame.display.flip()
 
 pygame.quit()

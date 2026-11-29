@@ -4,7 +4,7 @@ from typing import Protocol
 
 import pygame
 
-from game.ghost import Ghost
+from game.ghost import Ghost, EATEN, FRIGHTENED
 from game.grid import N, E, S, W, ALL_WALLS, Position
 
 
@@ -12,9 +12,11 @@ TILE_SIZE = 36
 MARGIN = 20
 HUD_HEIGHT = 48
 BACKGROUND_COLOR = (255, 255, 255)
+OUTSIDE_COLOR = (25, 35, 80)
 WALL_COLOR = (139, 69, 19)
 PATTERN_COLOR = (135, 206, 235)
 WALL_WIDTH = 4
+BLINK_MS = 250
 
 
 class PlayerView(Protocol):
@@ -62,6 +64,8 @@ class GameView(Protocol):
 def cell_to_pixel(pos: Position) -> tuple[int, int]:
     """Return the top-left pixel of a maze cell.
 
+    The maze starts below the HUD bar, with a margin around it.
+
     Args:
         pos: Cell position as (x, y).
 
@@ -70,7 +74,7 @@ def cell_to_pixel(pos: Position) -> tuple[int, int]:
     """
     x, y = pos
     x = TILE_SIZE * x + MARGIN
-    y = TILE_SIZE * y + MARGIN
+    y = TILE_SIZE * y + MARGIN + HUD_HEIGHT
 
     return x, y
 
@@ -173,6 +177,8 @@ def draw_pacgums(screen: pygame.Surface, pacgums: set[Position],
 def draw_ghosts(screen: pygame.Surface, ghosts: list[Ghost],
                 sprites: dict[str, pygame.Surface]) -> None:
     """Draw every ghost on its cell.
+    Eaten ghosts are not drawn. Frightened ghosts are blue, and blink
+    blue/white in their last seconds.
 
     Args:
         screen: The window surface to draw on.
@@ -180,7 +186,15 @@ def draw_ghosts(screen: pygame.Surface, ghosts: list[Ghost],
         sprites: All loaded images, from load_sprites().
     """
     for ghost in ghosts:
-        image = sprites[ghost.name]
+        if ghost.state == EATEN:
+            continue
+        if ghost.state == FRIGHTENED:
+            image = sprites["frightened"]
+            white_turn = pygame.time.get_ticks() // BLINK_MS % 2 == 0
+            if ghost.is_blinking and white_turn:
+                image = sprites["frightened_end"]
+        else:
+            image = sprites[ghost.name]
         x, y = cell_to_pixel(ghost.pos)
         screen.blit(image, (x, y))
 
@@ -201,8 +215,9 @@ def draw_player(screen: pygame.Surface, pos: Position,
 
 def draw(screen: pygame.Surface, game: GameView,
          sprites: dict[str, pygame.Surface]) -> None:
-    """Draw the whole game screen, in order: maze, pacgums, ghosts, player.
+    """Draw the whole game screen.
 
+    Order: outside color, white maze area, maze, pacgums, ghosts, player.
     app.py calls this once per frame. It only reads game, never changes it.
 
     Args:
@@ -210,7 +225,10 @@ def draw(screen: pygame.Surface, game: GameView,
         game: Anything that matches GameView (the Game object).
         sprites: All loaded images, from load_sprites().
     """
-    screen.fill(BACKGROUND_COLOR)
+    screen.fill(OUTSIDE_COLOR)
+    maze_rect = (MARGIN, MARGIN + HUD_HEIGHT,
+                 TILE_SIZE * len(game.maze[0]), TILE_SIZE * len(game.maze))
+    pygame.draw.rect(screen, BACKGROUND_COLOR, maze_rect)
     draw_maze(screen, game.maze, sprites)
     draw_pacgums(screen, game.pacgums, game.super_pacgums, sprites)
     draw_ghosts(screen, game.ghosts, sprites)
