@@ -19,8 +19,9 @@ LINES = [
     '10 levels, 90 seconds each',
     'Time up: you lose a life',
     '',
-    'Cheats: 1 invincible  2 skip level',
-    '3 freeze cats  4 extra life  5 speed',
+    'Cheat modes, one at a time:',
+    '1 invincible  3 freeze cats  5 speed',
+    '2 skip level  4 extra life',
 ]
 
 

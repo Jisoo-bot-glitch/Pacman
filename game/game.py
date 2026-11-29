@@ -4,7 +4,7 @@ import logging
 
 from data.config import Config
 from game.actions import Action
-from game.cheat import Cheats
+from game.cheat import FREEZE, INVINCIBLE, SPEED, Cheats
 from game.ghost import CHASE, FRIGHTENED, Ghost
 from game.grid import E, N, S, W, Position
 from game.level import GHOST_NAMES, build_level
@@ -37,7 +37,7 @@ class Game:
     Attributes:
         config: checked settings,
         session: score, lives, level number and time left,
-        cheats: cheats switched on,
+        cheats: the cheat mode that is on,
         state: PLAYING, WON or LOST,
         maze: grid of the current level, read as maze[y][x],
         player: the rabbit,
@@ -124,20 +124,15 @@ class Game:
             self.player.set_direction(MOVES[action])
             return
         if action == Action.CHEAT_INVINCIBLE:
-            self.cheats.invincible = not self.cheats.invincible
+            self.cheats.switch(INVINCIBLE)
         elif action == Action.CHEAT_FREEZE:
-            self.cheats.freeze = not self.cheats.freeze
+            self.cheats.switch(FREEZE)
         elif action == Action.CHEAT_SPEED:
-            self.cheats.fast = not self.cheats.fast
+            self.cheats.switch(SPEED)
         elif action == Action.CHEAT_LIFE_EXTRA:
             self.session.lives += 1
         elif action == Action.CHEAT_SKIP_LEVEL:
-            self.cheats.used = True
             self._next_level()
-            return
-        else:
-            return
-        self.cheats.used = True
 
     def update(self, dt: float) -> None:
         """Play one frame: timer, moves, eating, ghosts, end of level
@@ -161,7 +156,7 @@ class Game:
         ghosts_old = []
         for ghost in self.ghosts:
             ghosts_old.append(ghost.pos)
-        if not self.cheats.freeze:
+        if not self.cheats.is_frozen():
             for ghost in self.ghosts:
                 ghost.update(self.maze, self.player.pos, dt)
         if self._check_ghosts(player_old, ghosts_old):
@@ -199,7 +194,7 @@ class Game:
             if ghost.state == FRIGHTENED:
                 ghost.get_eaten()
                 self.session.add_score(self.config.points_per_ghost)
-            elif ghost.state == CHASE and not self.cheats.invincible:
+            elif ghost.state == CHASE and not self.cheats.is_invincible():
                 self._lose_life()
                 return True
         return False
