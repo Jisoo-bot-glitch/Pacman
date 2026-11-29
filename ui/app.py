@@ -66,7 +66,8 @@ class App:
         """Show the main menu and go where the player chooses, until Exit"""
         choice = ''
         while choice != EXIT:
-            choice = run_menu(self.window, self.clock, self.fonts)
+            choice = run_menu(self.window, self.clock, self.fonts,
+                              self.sprites)
             if choice == PLAY:
                 choice = self._play()
             elif choice == HIGHSCORES:

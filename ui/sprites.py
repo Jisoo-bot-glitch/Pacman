@@ -23,6 +23,8 @@ SPRITE_FILES = {
     "deco2": "fish1.png",
     "frightened": "cat_blue.png",
     "frightened_end": "cat_white.png",
+    "menu_left": "chataigne_jump_72.png",
+    "menu_right": "chataigne_sit_108.png",
 }
 
 FONT_FILE = "fonts/midnight-letters/MidnightLetters-Regular.ttf"
