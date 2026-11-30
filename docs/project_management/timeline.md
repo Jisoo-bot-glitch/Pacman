@@ -45,5 +45,5 @@ Week 3 (GitHub Projects):
 | Nov 24 | First shared dates: Elvira's code playable Thu Nov 26, connect Fri Nov 27, play-test Nov 28–29, Mon Nov 30 kept as a buffer | Until now we only had the Dec 1 goal. We planned the last week together |
 | Nov 27 | `game.py` and `app.py` moved from Nov 26 to Nov 29 | Elvira needed more time. Jisoo used these days for the HUD, the package spec, the README draft and the test plan |
 | Nov 29 | Everything connected in one day: PRs #19, #20 and #21 reviewed and merged | We kept the new date, and Monday Nov 30 stayed free for packaging |
-| Nov 29 | Speeds and times kept at the default values | Play-tested with the real game: the cats are fast, but you can escape |
+| Nov 30 | Full `config.json`: every key, slower cats, 10 levels from small to big | Easier to change during the defense, and the difficulty grows with the level |
 | Nov 30 | Final package and itch.io upload on Nov 30, evaluation on Dec 1 | Last week plan |

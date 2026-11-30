@@ -22,7 +22,12 @@ game logic, ghost AI, drawing, config, tests, packaging, and project management.
 
 ### Play the packaged game (no Python needed)
 
+
+Game page: https://pacman42game.itch.io/chataigne-pacman (private, the password is given at the evaluation)
+
+
 Download the game from itch.io, unzip it, open a terminal in the folder and run:
+
 
 ```bash
 ./pac-man config.json

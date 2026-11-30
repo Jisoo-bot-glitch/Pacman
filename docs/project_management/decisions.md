@@ -26,7 +26,7 @@ Most of them come from our day-1 meeting (Nov 10–11). Later changes are dated.
 | Nov 21 | Frightened ghosts run away: find the BFS step toward the rabbit, then choose randomly among the other open cells. In a dead end, take that step anyway | Uses the BFS we already have, and stays simple | Jisoo |
 | Nov 24 | Ghost personalities are a bonus, only if we have time at the end | Subject 6.3 lets us choose the chase behavior. Personalities are only in the Foreword | Jisoo proposed, Elvira agreed |
 | Nov 29 | Only one cheat mode at a time (1 invincible, 3 freeze, 5 speed). Another key switches the mode, the same key turns it off. 2 (skip level) and 4 (extra life) are done once | With several cheats on, we could not tell which one was working. The evaluator must test each feature easily (6.5) | Jisoo proposed, Elvira implemented |
-| Nov 29 | Speeds and times stay at the default values (player 6, ghosts 5, frightened ghosts 3 cells/s, frightened 7 s, respawn 5 s) | Play-tested with the real game: the cats are fast, but you can escape | Jisoo |
+| Nov 30 | `config.json` lists every key with comments, and 10 levels from small (15 × 11) to big (30 × 20). Slower cats: ghosts 2, frightened ghosts 1 cell/s. The defaults in the code do not change | The evaluator sees every value they can change. Bigger mazes make the later levels harder, and slower cats keep the first levels easy | Jisoo |
 
 
 ## Display
