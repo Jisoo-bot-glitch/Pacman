@@ -19,9 +19,17 @@ Problems we met (or expected), what they could break, and what we did.
 | 13 | Working on two computers (home Mac and school Linux) | Old code, or a push refused by GitHub | `git pull` first every time we change computer. `.venv` made on each computer and never committed | ✅ Rule followed |
 | 14 | mypy fails on mazegenerator (no type information) | `make lint-strict` fails | Add `[mypy-mazegenerator.*] ignore_missing_imports = True` to `setup.cfg` | ✅ Solved (Elvira added it) |
 | 15 | Reviews take time (PR #1 not reviewed after several days) | Elvira's HUD needs `HUD_HEIGHT` from PR #1 | Kept working on the same branch, reminded Elvira, review planned for Nov 17 | ✅ Solved (both PRs reviewed and merged) |
-| 16 | Frightened speed 0 made `1 / speed` divide by zero. The config already keeps it at 0.5 or more, but the Ghost class itself could crash |
-| 17 | Crossing collision: the rabbit and a ghost swap cells in the same frame, so they are never on the same cell | The rabbit passes through a ghost | Told Elvira, to handle in the collision rules | ⏳ Elvira |
+| 16 | Frightened speed 0 made `1 / speed` divide by zero. The config already keeps it at 0.5 or more, but the Ghost class itself could crash | The game crashes | Found with a test, fixed the speed check, kept the test | ✅ Solved |
+| 17 | Crossing collision: the rabbit and a ghost swap cells in the same frame, so they are never on the same cell | The rabbit passes through a ghost | Told Elvira. `touching()` in `rules.py` also checks when they swap cells | ✅ Solved |
 | 18 | A frightened ghost can go back and forth in a corner | Looks stuck, the game is a bit easier | Accepted for now. Possible fix: do not go back to the previous cell | ⚠️ Accepted |
+| 19 | Double-clicking the executable gives no config file | The game does not start | `INSTRUCTIONS.txt` shows the terminal command | ✅ Documented |
+| 20 | `game.py` and `app.py` were not on GitHub until Nov 29 | Many problems at once, close to the deadline | Jisoo finished every part that did not need them. Everything was connected on Nov 29 in 3 reviewed PRs, and Nov 30 stayed free for packaging | ✅ Solved |
+| 21 | On a Mac, the bottom of the window is hidden by the Dock (the window is 808 px high) | The red CHEAT text was not visible | The cheat name moved to the HUD on top | ✅ Solved |
+| 22 | One wrong comma in `config.json` makes the whole file invalid | The game starts with all the default values | No crash: the game prints the JSON error with its line number. `INSTRUCTIONS.txt` explains it | ⚠️ By design |
+| 23 | With a Korean keyboard input on a Mac, letter keys do not reach the game | P (pause) and WASD do nothing | Esc and the arrow keys still work. Use an English keyboard input | ⚠️ Known |
+| 24 | `highscores.json` was in git | Our test scores would be shown in the evaluation | Remove it from git and add it to `.gitignore` | ⏳ Elvira |
+| 25 | The first practice build used another project's venv | The package could get other library versions | Always build with the project venv: `make install`, then `make package` | ✅ Solved |
+
 
 ## Blocking points so far
 

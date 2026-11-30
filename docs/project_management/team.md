@@ -9,7 +9,7 @@ Shared names (positions, directions, ghost states, function names) were agreed o
 so each of us can work with fake data until the other part is ready.
 
 ### Jisoo — ghosts, game drawing, packaging
-
+ 
 | Area | Files |
 |---|---|
 | Wall check (shared helper) | `game/grid.py` |
@@ -18,9 +18,10 @@ so each of us can work with fake data until the other part is ready.
 | Game screen drawing (maze, pacgums, ghosts, player) | `ui/game_view.py` |
 | Loading images | `ui/sprites.py` |
 | Sprites (drawn on iPad) | `assets/` |
+| HUD (taken over from Elvira on Nov 27) | `ui/hud.py` |
 | Packaging and release | `pac-man.spec`, `INSTRUCTIONS.txt`, itch.io page |
-| Tests for her files | `tests/test_grid.py`, `tests/test_ghost_ai.py` |
-
+| Tests for her files | `tests/test_grid.py`, `tests/test_ghost_ai.py`, `tests/test_ghost.py` |
+ 
 ### Elvira — player, game rules, screens
 
 | Area | Files |
@@ -58,7 +59,7 @@ so each of us can work with fake data until the other part is ready.
 - When we change computer: `git pull` first.
 
 ## How we handled issues
-
+ 
 | Date | Issue | What we did |
 |---|---|---|
 | Nov 11 | pygame does not install on Python 3.14 | Jisoo tested pygame-ce on both computers and proposed it, Elvira agreed |
@@ -67,6 +68,11 @@ so each of us can work with fake data until the other part is ready.
 | Nov 13 | Review of Elvira's first PR | Found a broken `.PHONY` line and a `pbd` typo in the Makefile; asked for fixes before approving |
 | Nov 13–17 | PR #1 waited for a review | Jisoo kept working on the same branch and told Elvira what was added |
 | Nov 14 | Both of us would create the same docs files | Jisoo created `docs/project_management/` first, each fills in their own sections |
+| Nov 24 | Elvira asked Jisoo to take `hud.py` and `highscore.py` | Jisoo had a busy week, so she took only `hud.py`, after checking with Elvira which part "HUD" meant |
+| Nov 24–29 | `game.py` and `app.py` arrived later than planned (Nov 26 → Nov 29) | Jisoo first finished everything that did not need them (tests, HUD, package spec, README, test plan), so we could connect everything in one day |
+| Nov 29 | Several cheats on at the same time confused us in the play-test | Jisoo proposed one mode at a time with its name in the HUD, Elvira implemented it |
+| Nov 29 | Both of us needed to change `ui/app.py` | Elvira's PR first, then Jisoo's menu change, so there was no merge conflict |
+
 
 More details in [risks.md](risks.md).
 

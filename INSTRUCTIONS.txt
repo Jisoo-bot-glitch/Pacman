@@ -48,12 +48,16 @@ CHEAT KEYS (for the evaluation)
 4   Extra life
 5   Double speed
 
+1, 3 and 5 are modes: only one is on at a time. Press another one to
+switch, or the same key again to turn it off. The mode that is on is
+shown under the title.
+ 
 CONFIGURATION
 -------------
 Settings are in config.json. Lines starting with # are comments.
 If a value is missing or wrong, the game uses a safe default and
 prints a message. Unknown keys are ignored.
-
+ 
 Main keys (default value):
   lives                     3
   seed                      42
