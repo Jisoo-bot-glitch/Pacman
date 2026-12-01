@@ -1,7 +1,8 @@
 """Tests for game/ghost.py."""
 
 from game.ghost import CHASE, EATEN, FRIGHTENED, Ghost
-from game.grid import E, S
+from game.grid import E, S, N
+from game.mover import Mover
 
 # Same 3x3 maze as in test_ghost_ai.py.
 # Shortest path from (0,0) to (2,2): (1,0) -> (1,1) -> (1,2) -> (2,2)
@@ -91,3 +92,10 @@ def test_frightened_zero_speed_does_not_move() -> None:
     ghost.frighten()
     ghost.update(MAZE, TARGET, 0.25)
     assert ghost.pos == (0, 0)
+
+
+def test_ghost_is_a_mover() -> None:
+    """The ghost gets the same wall rule as the player from Mover."""
+    ghost = Ghost("red", (0, 0))
+    assert isinstance(ghost, Mover)
+    assert not ghost.can_go(MAZE, N)
