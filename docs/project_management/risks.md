@@ -13,7 +13,7 @@ Problems we met (or expected), what they could break, and what we did.
 | 7 | Copyrighted Pac-Man sprites and fonts | Problems when publishing on itch.io | Our own sprites, and a font with a licence that allows publishing (SIL OFL) | ✅ Solved |
 | 8 | PyInstaller only builds for the OS it runs on | A Mac build would not run on Linux | Final build will be made on school Linux | ✅ Solved|
 | 9 | Packaged game could not find `assets/` (FileNotFoundError) | Game crashes after packaging | `BASE_DIR` from `sys._MEIPASS` / `__file__` and `--add-data "assets:assets"`. Full test: build, zip, upload to itch.io as a draft, download, run | ✅ Solved in practice |
-| 10 | Players do not know the name of the executable | They cannot start the game | Final build named `pac-man`, `INSTRUCTIONS.txt` inside the package, run guide on the itch.io page | ⏳ Planned |
+| 10 | Players do not know the name of the executable | They cannot start the game | Final build named `pac-man`, `INSTRUCTIONS.txt` inside the package, run guide on the itch.io page | ✅ Solved (itch.io page and package, Nov 30) |
 | 11 | Merge conflicts between our branches | Lost work, wasted time | One owner per file, shared names agreed on day 1 | ✅ No conflict so far |
 | 12 | No `.gitignore` yet on Jisoo's branch, so `__pycache__` files went into PR #1 | Useless files in the repo | Removed them, add files by exact name, local ignore list (`.git/info/exclude`) until the shared `.gitignore` is merged | ✅ Solved |
 | 13 | Working on two computers (home Mac and school Linux) | Old code, or a push refused by GitHub | `git pull` first every time we change computer. `.venv` made on each computer and never committed | ✅ Rule followed |
@@ -27,7 +27,7 @@ Problems we met (or expected), what they could break, and what we did.
 | 21 | On a Mac, the bottom of the window is hidden by the Dock (the window is 808 px high) | The red CHEAT text was not visible | The cheat name moved to the HUD on top | ✅ Solved |
 | 22 | One wrong comma in `config.json` makes the whole file invalid | The game starts with all the default values | No crash: the game prints the JSON error with its line number. `INSTRUCTIONS.txt` explains it | ⚠️ By design |
 | 23 | With a Korean keyboard input on a Mac, letter keys do not reach the game | P (pause) and WASD do nothing | Esc and the arrow keys still work. Use an English keyboard input | ⚠️ Known |
-| 24 | `highscores.json` was in git | Our test scores would be shown in the evaluation | Remove it from git and add it to `.gitignore` | ⏳ Elvira |
+| 24 | `highscores.json` was in git | Our test scores would be shown in the evaluation | Remove it from git and add it to `.gitignore` | ✅ Solved |
 | 25 | The first practice build used another project's venv | The package could get other library versions | Always build with the project venv: `make install`, then `make package` | ✅ Solved |
 
 
