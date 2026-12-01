@@ -64,9 +64,33 @@
 ### Elvira
 - (to fill)
 
-## Next week (Jisoo)
-- `pac-man.spec` and a practice build on school Linux
-- Friday: connect my part with Elvira's `game.py` and `app.py`
-- Weekend: play-test together, tune speeds and times in the config
-- Final build on school Linux, itch.io page
-- README sections, test plan
+## Week 3 (Nov 25 – Dec 1)
+ 
+### Jisoo
+- Opened PR #3 with the week 2 work. Elvira reviewed and merged it on Nov 29.
+- Created the GitHub Projects board and invited Elvira.
+- `test_plan.md`: 30 acceptance tests taken from the subject.
+- README draft: every section required by the subject. My parts are written,
+- `pac-man.spec`: one executable, `assets/` inside, `config.json` next to it.
+  Practice build on school Linux: it runs without the venv, from another folder,
+  and finds all images. Found that the first build used another project's venv,
+  so I rebuilt it with the project venv.
+- `ui/hud.py` (Elvira asked me to take it): score, lives, level and time on the
+  left, title on the right. The maze moved down below the HUD (one line in
+  `cell_to_pixel`). Outside the maze is navy blue.
+- The HUD shows the cheat mode under the title, and the title uses the small
+  font when the window is narrow (15 columns).
+- Smaller leaf sprite, after Elvira's play-test.
+- Main menu: two rabbit pictures next to the options, checked with the smallest
+  window (580 × 484).
+- Reviewed Elvira's PRs #19 and #21: flake8, mypy --strict and 67 tests pass,
+  and I played from the menu to the highscores.
+- While testing I got confused by several cheats on at the same time, so I proposed
+  one cheat mode at a time. Elvira did it in `cheat.py`.
+- Removed `try_view.py` (the real app works now) and an unused sprite.
+- Planned vs actual: connecting everything was planned for Nov 27 and done on
+  Nov 29. Packaging on Nov 30, as planned.
+![Week 3 board](images/github_board_week3.png)
+ 
+### Elvira
+- (to fill)

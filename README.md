@@ -22,7 +22,12 @@ game logic, ghost AI, drawing, config, tests, packaging, and project management.
 
 ### Play the packaged game (no Python needed)
 
+
+Game page: https://pacman42game.itch.io/chataigne-pacman (private, the password is given at the evaluation)
+
+
 Download the game from itch.io, unzip it, open a terminal in the folder and run:
+
 
 ```bash
 ./pac-man config.json
@@ -41,24 +46,27 @@ make run        # runs: .venv/bin/python pac-man.py config.json
 ```
 
 Other rules:
-
+ 
 ```bash
 make lint          # flake8 + mypy
 make lint-strict   # flake8 + mypy --strict
 make debug         # runs the game with pdb
-make clean         # removes caches
-.venv/bin/python -m pytest tests/ -v   # unit tests
+make clean         # removes caches and build files
+make test          # unit tests (pytest)
+make package       # builds the executable dist/pac-man with PyInstaller
 ```
 
 ### Controls
-
+ 
 | Key | Action |
 |---|---|
 | Arrow keys or WASD | Move |
 | P or Esc | Pause |
 | Arrow keys + Enter | Choose in the menu |
 | Close the window | Quit (or choose Quit in the menu) |
-| 1 to 5 | Cheats: invincibility, skip level, freeze cats, extra life, double speed |
+| 1, 3, 5 | Cheat modes: invincibility, freeze cats, double speed. One at a time: another key switches, the same key turns it off. The name is shown under the title |
+| 2, 4 | Cheats: skip the level, extra life |
+
 
 ## Configuration
 
@@ -127,16 +135,16 @@ We use the A-Maze-ing package assigned to us (`mazegenerator` 2.1.0, in `vendor/
 ## Implementation
 
 ### Game loop
-
+ 
 <!-- TODO Elvira: game.py and app.py (update order, collisions, levels, time,
      cheats, screens). -->
-
+ 
 Each frame: read the keys → update the data (player, ghosts, rules) →
 draw everything again → show the frame. Movement uses `dt`, the time since
 the last frame, so the speed does not depend on the frame rate.
-
+ 
 ### Ghosts (`game/ghost.py`, `game/ghost_ai.py`)
-
+ 
 - **Chase:** a breadth-first search (BFS) from the ghost to the rabbit.
   `next_step(maze, start, target)` returns only the first cell of the
   shortest path, because the rabbit keeps moving. A `deque` is the queue,
@@ -153,33 +161,46 @@ the last frame, so the speed does not depend on the frame rate.
   `1 / speed` seconds, the ghost moves one cell and the leftover time is kept.
   A speed of 0 or less means the ghost does not move.
 - **Blinking:** `is_blinking` is true in the last 2 seconds of FRIGHTENED.
-
 ### Drawing (`ui/game_view.py`, `ui/sprites.py`)
-
+ 
 - `draw(screen, game, sprites)` is the only drawing call the app makes.
   What `game` must have is written as a `GameView` Protocol, so mypy checks it.
 - Order: maze → leaves and carrots → cats → rabbit (the rabbit is always on top).
 - The whole screen is drawn again every frame: the data changes, the drawing follows.
 - Walls and the "42" pattern are lines and rectangles. Tile size 36 px,
-  20 px margin, 48 px HUD on top.
+  20 px margin, 48 px HUD on top. The maze area is white, outside it is navy blue.
+- Pacgums are small leaves in the middle of the cell, so the rabbit and the cats
+  stay easy to see.
 - Every sprite is loaded once. A missing or broken image becomes a pink square
   with a warning, so the game does not crash.
 - Only pygame features that exist in MLX are used (window, images,
   rectangles, text, keyboard, clock). No rotation and no scaling.
-
+### HUD and menu pictures (`ui/hud.py`, `ui/screens/common.py`)
+ 
+- `draw_hud(screen, session, font, title_font, cheat)` draws score, lives,
+  level and time on the left, and the title on the right. The cheat mode that
+  is on is shown under the title.
+- When the window is narrow (15 columns), the big title would cover Level and
+  Time, so it is drawn with the small font instead.
+- The main menu shows two rabbit pictures next to the options. Their place is
+  computed from the text (the longest option, the "Exit" line), so it works for
+  every window size. The pictures are made at their final size, because the
+  game does not scale images.
 ### Packaging
-
-The game is packaged with PyInstaller as one executable, `pac-man`,
+ 
+The game is packaged with PyInstaller (`make package`, using `pac-man.spec`) as one executable, `pac-man`,
 built on school Linux (PyInstaller only builds for the system it runs on).
 In the package, the images are found with `sys._MEIPASS`.
 `config.json` and `INSTRUCTIONS.txt` are next to the executable.
-
+ 
 ### Tests
-
-Unit tests with pytest in `tests/`: walls (`grid.py`), BFS and running away
-(`ghost_ai.py`), ghost speed, direction, states, respawn and blinking (`ghost.py`).
+ 
+Unit tests with pytest in `tests/` (67 tests, `make test`): walls (`grid.py`), BFS and running away
+(`ghost_ai.py`), ghost speed, direction, states, respawn and blinking (`ghost.py`),
+and Elvira's tests for config, highscores, player, rules and game.
 The full game is checked by hand with the
 [acceptance test plan](docs/project_management/test_plan.md).
+
 
 ## General Software Architecture
 

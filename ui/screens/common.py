@@ -8,6 +8,7 @@ TITLE = (255, 215, 0)
 SELECTED = (255, 140, 0)
 HINT = (170, 180, 210)
 FPS = 30
+PICTURE_GAP = 10
 
 QUIT = -1
 BACK = -2
@@ -62,7 +63,9 @@ def is_enter(event: pygame.event.Event) -> bool:
 
 def choose(window: pygame.Surface, clock: pygame.time.Clock,
            fonts: Fonts, title: str, options: list[str],
-           background: pygame.Surface | None = None) -> int:
+           background: pygame.Surface | None = None,
+           left_picture: pygame.Surface | None = None,
+           right_picture: pygame.Surface | None = None) -> int:
     """Show a list of options, the player picks one with arrows + Enter
 
     Args:
@@ -71,7 +74,9 @@ def choose(window: pygame.Surface, clock: pygame.time.Clock,
         fonts: loaded fonts ('big', 'normal', 'small'),
         title: big text on top,
         options: text of each option,
-        background: image drawn behind (the paused game), or None
+        background: image drawn behind (the paused game), or None,
+        left_picture: image left of the options (menu only), or None,
+        right_picture: image right of the options (menu only), or None
 
     Returns:
         index of the option, BACK for Escape, QUIT if the window closes
@@ -98,7 +103,9 @@ def choose(window: pygame.Surface, clock: pygame.time.Clock,
         top = window.get_height() // 4
         draw_center(window, fonts['big'], title, top, TITLE)
         y = top + fonts['big'].get_linesize() + 30
+        option_ys = []
         for i in range(len(options)):
+            option_ys.append(y)
             color = TEXT
             text = options[i]
             if i == selected:
@@ -106,6 +113,23 @@ def choose(window: pygame.Surface, clock: pygame.time.Clock,
                 text = '> ' + text + ' <'
             draw_center(window, fonts['normal'], text, y, color)
             y += fonts['normal'].get_linesize() + 10
+        width = window.get_width()
+        if right_picture is not None:
+            exit_right = (width + fonts['normal'].size(options[-1])[0]) // 2
+            middle = (exit_right + width) // 2
+            x = middle - right_picture.get_width() // 2
+            window.blit(right_picture, (x, option_ys[-1]))
+        if left_picture is not None:
+            widest = 0
+            for option in options:
+                w = fonts['normal'].size('> ' + option + ' <')[0]
+                if w > widest:
+                    widest = w
+            x = (width - widest) // 2 - PICTURE_GAP - left_picture.get_width()
+            bottom = option_ys[-1] + fonts['normal'].get_linesize()
+            center = (option_ys[-2] + bottom) // 2
+            window.blit(left_picture,
+                        (x, center - left_picture.get_height() // 2))
         draw_center(window, fonts['small'], 'arrows + Enter',
                     window.get_height() - 40, HINT)
         pygame.display.flip()
