@@ -1,20 +1,19 @@
-"""The rabbit: position, direction and movement on the grid"""
+"""The rabbit: a Mover controlled by the keyboard"""
 
-from game.grid import DIRECTIONS, Position, can_move
+from game.grid import Position
+from game.mover import NO_DIRECTION, Mover
 
-NO_DIRECTION = 0
 
-
-class Player:
+class Player(Mover):
     """The player, moving one cell at a time
+
+    Inherits pos, direction, speed, can_go() (the wall rule) and step()
+    from Mover. Adds the start cell and the turn asked in advance.
 
     Attributes:
         start: cell where the player comes back after losing a life,
-        pos: current cell as (x, y),
-        direction: where the player goes now (N, E, S, W or NO_DIRECTION),
         next_direction: last direction asked by the player, used as
-            soon as there is no wall that way,
-        speed: cells per second
+            soon as there is no wall that way
     """
 
     def __init__(self, start: Position, speed: float = 6.0) -> None:
@@ -24,12 +23,9 @@ class Player:
             start: start cell as (x, y),
             speed: cells per second
         """
+        super().__init__(start, speed)
         self.start: Position = start
-        self.pos: Position = start
-        self.direction: int = NO_DIRECTION
         self.next_direction: int = NO_DIRECTION
-        self.speed: float = speed
-        self._move_timer: float = 0.0
 
     def set_direction(self, direction: int) -> None:
         """Remember the direction asked by the player
@@ -57,18 +53,12 @@ class Player:
         self._move_timer += dt
         if self._move_timer < step_time:
             return
-        x, y = self.pos
-        if self.next_direction != NO_DIRECTION:
-            if can_move(maze, x, y, self.next_direction):
-                self.direction = self.next_direction
-        if self.direction == NO_DIRECTION:
+        if self.can_go(maze, self.next_direction):
+            self.direction = self.next_direction
+        if not self.can_go(maze, self.direction):
             self._move_timer = step_time
             return
-        if not can_move(maze, x, y, self.direction):
-            self._move_timer = step_time
-            return
-        dx, dy = DIRECTIONS[self.direction]
-        self.pos = (x + dx, y + dy)
+        self.step()
         self._move_timer -= step_time
 
     def respawn(self) -> None:
