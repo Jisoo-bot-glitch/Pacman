@@ -33,7 +33,11 @@
 ![Week 1 timeline](images/asana_timeline_week1.png)
 
 ### Elvira
-- (to fill)
+- Read the subject with Jisoo and agreed on the split: one owner per file.
+- Decisions with Jisoo: pygame-ce, tile size, `HUD_HEIGHT`, contracts(`player.py`, `session.py`, `actions.py`).
+- Project setup: `.venv`, `requirements.txt` (pygame-ce + the assigned wheel in `vendor/`), `.gitignore`, `setup.cfg` (flake8 and mypy skip `.venv`), `Makefile` (install, run, debug, clean, lint, lint-strict).
+- Skeletons of the contracts: `Action` enum, `Session` dataclass, `Player`.
+- Reviewed Jisoo's PR #1 (ghost, grid, game_view, sprites) in two rounds: 8 points (missing image crash, `ghost.direction`, speed 0, one `draw()` call, docstrings, `DIRECTIONS` in `grid.py`). All fixed by Jisoo.
 
 ## Week 2 (Nov 18–24)
 
@@ -62,7 +66,12 @@
 
 
 ### Elvira
-- (to fill)
+- `data/config.py`: JSON with `#` comments, a table of rules (type, default, min, max), clamp + log for wrong values, never crashes, at least 10 levels. Changed the units and limits after Jisoo's review (cells per second, `frightened_time`, respawn 5 s). `tests/test_config.py`: 20 tests.
+- PR #2 approved by Jisoo and merged on Nov 20.
+- Read the code of the assigned package to know the real interface
+  (`size=`, `.maze` property, `seed <= 0` is random, global `random.seed()`).
+- Planned the algorithm of `maze_loader.py`.
+- Planned vs actual: `game.py` and `app.py`. I was late, so I told Jisoo and moved them to the next week.
 
 ## Week 3 (Nov 25 – Dec 1)
  
@@ -93,4 +102,15 @@
 ![Week 3 board](images/github_board_week3.png)
  
 ### Elvira
-- (to fill)
+- `game/maze_loader.py`: checks the package result, closes the outer walls, makes walls match on both sides, one retry, then `MazeError`.
+- `game/level.py`: start cell next to the center, BFS to place leaves only on reachable cells, carrots and cats in the corners.
+- `game/player.py`, `game/rules.py`, `game/cheat.py`, `game/game.py`: movement with `dt`, eating, collisions (also when cells are swapped), levels, time limit, cheats.
+- `ui/app.py`, `ui/input.py` and the screens (menu, instructions, highscores, pause, game over / victory with the name input). `data/highscore.py`: top 10.
+- Tests for highscores, player, rules and game. Played the whole game from the menu to the highscores. PR #19 merged.
+- After my play-test, asked Jisoo for smaller leaves and a HUD title that does not cover Level and Time.
+- PR #21: one cheat mode at a time (Jisoo's idea), the mode name in the HUD, the tests I forgot in PR #19.
+- Makefile: `test` and `package` (PyInstaller) rules.
+- `Mover` base class with the wall rule, `Player` inherits it (OOP
+  question of the evaluation). README sections (config, highscores, maze loader, game loop, AI usage). `highscores.json` removed from git.
+- Planned vs actual: the submission moved from Dec 1 to Dec 2, because my
+  part was late.

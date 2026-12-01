@@ -1,7 +1,8 @@
 """Tests for game/player.py, run with: python3 -m pytest tests"""
 
 from game.grid import E, N, S, W
-from game.player import NO_DIRECTION, Player
+from game.mover import NO_DIRECTION, Mover
+from game.player import Player
 
 
 def open_maze() -> list[list[int]]:
@@ -59,3 +60,21 @@ def test_respawn() -> None:
     player.respawn()
     assert player.pos == (1, 1)
     assert player.direction == NO_DIRECTION
+
+
+def test_player_is_a_mover() -> None:
+    """The wall rule comes from Mover, shared with the ghosts"""
+    player = Player((1, 1))
+    assert isinstance(player, Mover)
+    assert player.can_go(open_maze(), E)
+    assert not player.can_go(open_maze(), NO_DIRECTION)
+
+
+def test_mover_wall_rule() -> None:
+    """can_go is False on an outer wall, step moves one cell"""
+    mover = Mover((0, 0), 5.0)
+    assert not mover.can_go(open_maze(), N)
+    assert not mover.can_go(open_maze(), W)
+    mover.direction = E
+    mover.step()
+    assert mover.pos == (1, 0)

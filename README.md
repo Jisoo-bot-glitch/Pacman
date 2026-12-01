@@ -110,12 +110,37 @@ What happens with a wrong config (the game never crashes):
 - Less than 10 levels: default levels are added at the end.
 - Missing file, not JSON, or broken JSON: a message, then all defaults are used.
 
-<!-- TODO Elvira: please check this section, it is written from data/config.py -->
+Why a wrong value is clamped and not replaced by the default: `"lives": 50`
+still says "I want many lives", so 9 is closer to what was asked than 3.
+`"lives": "abc"` says nothing, so the default is the safe choice.
+`true` is refused for numbers (in Python `True` is an `int`), and so are
+`NaN` and `Infinity`, which `json.loads` accepts. `seed` starts at 1 because
+the package treats 0 as "random", and the first maze must always be the same.
+Points start at 1 because the score must go up when you eat something.
 
 ## Highscore
 
-<!-- TODO Elvira: how the top 10 works (file format, name check, what happens
-     with a missing or broken file) and why you chose this way. -->
+The 10 best scores are saved in a JSON file (`highscore_filename` in the
+config, `highscores.json` by default) as a list of `{"name": ..., "score": ...}`,
+best first. The code is in `data/highscore.py`.
+
+- **When:** the file is read once when the game starts, and written right
+  after a player types a name on the game over or victory screen.
+- **Name:** 1 to 10 characters, only letters (A–Z, a–z), digits and spaces,
+  not only spaces. Letters like `é` are refused because the game font can't
+  draw them. On the end screen a wrong character is simply not typed, and
+  Enter with an empty name shows a hint. Esc skips saving.
+- **Missing file:** an empty list, it is the first game.
+- **Broken file** (not JSON, not a list, not text): a warning, then an empty
+  list. Wrong lines (bad name, negative score, `true` as a score) are skipped,
+  the good lines are kept.
+- **Can't write** (no folder, no rights): an error message, the game goes on.
+- The file is not in git (`.gitignore`), so the repo and the package start
+  with no scores.
+
+Why this way: JSON is already used for the config, a list of small objects is
+easy to read and to check line by line, and checking every line means one
+broken entry never loses the whole top 10.
 
 ## Maze Generation
 
@@ -129,19 +154,76 @@ We use the A-Maze-ing package assigned to us (`mazegenerator` 2.1.0, in `vendor/
 - The package calls `random.seed()` on Python's shared `random`, so our code
   uses its own `random.Random()` for its random choices.
 
-<!-- TODO Elvira: how maze_loader.py uses the package (size checks, seed for
-     level 1, random seeds for the next levels). -->
+`game/maze_loader.py` is the only file that touches the package. The package
+checks nothing, so the loader checks its result:
+
+1. The package is imported inside a function: if it is not installed, the
+   message says to run `make install` instead of crashing. Any error from the
+   package is caught, because we can't know what it raises.
+2. The result must be a list of `height` rows of `width` integers from 0 to 15.
+   We keep our own copy, so we never change the list inside the package.
+3. Missing outer walls are added, so nothing can walk out of the grid.
+4. A wall must be on both sides: the E bit of a cell and the W bit of its right
+   neighbour, the S bit and the N bit of the cell below. If only one side has
+   it, we add the other one (a wall is safer than a one-way door).
+5. If the package fails, we try once more with 20 × 20. If that fails too,
+   `MazeError` is raised and the app goes back to the menu with a message.
+   We never retry forever, so the game can't freeze here.
+
+Seeds: level 1 uses `seed` from the config, so the first maze is always the
+same. The next levels use 0, which means a random maze in the package.
+
+Then `game/level.py` places everything: the rabbit starts on the open cell
+nearest the center (the center is often a "42" cell). A BFS from the start
+finds every cell the rabbit can reach: leaves go only there, because a leaf
+closed in by the "42" could never be eaten and the level could not be won.
+Carrots go in the 4 corners, the cats start there too.
 
 ## Implementation
 
 ### Game loop
  
-<!-- TODO Elvira: game.py and app.py (update order, collisions, levels, time,
-     cheats, screens). -->
- 
 Each frame: read the keys → update the data (player, ghosts, rules) →
 draw everything again → show the frame. Movement uses `dt`, the time since
 the last frame, so the speed does not depend on the frame rate.
+
+**`ui/app.py`** opens the window and moves between the screens: each screen
+returns the name of the next one (`play`, `menu`, `exit`...). In the game loop
+it runs 60 times per second:
+
+1. `dt = clock.tick(60) / 1000`, but never more than 0.1 s, so after a pause
+   or a new level nothing jumps several cells.
+2. Keys become actions (`ui/input.py`). P or Esc opens the pause menu: the
+   game is not updated while it is open, so the timer and the cats stop.
+3. `game.update(dt)`, then `draw()` and `draw_hud()`.
+4. When a new level starts, the window is resized to the new maze.
+5. When the game is won or lost: the end screen, the name, the highscores.
+
+**`game/game.py`** knows nothing about pygame. `update(dt)` does, in order:
+
+1. Time: `time_left -= dt`. Time is up: one life lost, the timer restarts.
+2. The rabbit moves (`Player.update`), with double speed in SPEED mode.
+3. Eating: a leaf or a carrot on the rabbit's cell gives points. A carrot
+   frightens all the cats (`ghost.frighten()`).
+4. The cats move toward the rabbit (`ghost.update`), except in FREEZE mode.
+5. Collisions: same cell, or rabbit and cat swapped cells in this frame
+   (otherwise they could walk through each other). A frightened cat is eaten
+   (`get_eaten()`, + points). A chasing cat costs a life, except in
+   INVINCIBLE mode, and everyone goes back to the start.
+6. No leaf left: next level, or victory after the last one.
+
+Eating comes before the cats move: if the rabbit steps on a carrot in the
+same frame a cat reaches it, the cat is already frightened.
+
+**Levels:** score and lives stay between levels (`Session`); the maze, the
+leaves, the carrots and the cats are new. **Cheats:** 1, 3 and 5 are modes,
+only one at a time (`game/cheat.py`), and its name is shown in the HUD;
+2 skips the level and 4 adds a life.
+
+**OOP:** `game/mover.py` has the base class `Mover`: position, direction,
+speed, the wall rule `can_go()` and `step()`. `Player` and `Ghost` inherit it,
+so the rabbit and the cats follow exactly the same "do not cross walls" rule.
+Other classes: `Game`, `Level`, `Session`, `Cheats`, `Config`, `App`.
  
 ### Ghosts (`game/ghost.py`, `game/ghost_ai.py`)
  
@@ -288,4 +370,9 @@ The sprites were drawn by hand, except rabbit.
 
 **Elvira**:
 
-<!-- TODO Elvira: how you used AI, for which tasks and which parts. -->
+Elvira used Claude (Anthropic) as a teacher:
+
+- To explain every new topic before coding: wheels, INI and `setup.cfg`, context managers, `dt`.
+- For `config.py`, it was reviewed by AI.
+- For test cases.
+- To write the English docstrings properly and for the README sections.
