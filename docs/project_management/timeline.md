@@ -46,4 +46,4 @@ Week 3 (GitHub Projects):
 | Nov 27 | `game.py` and `app.py` moved from Nov 26 to Nov 29 | Elvira needed more time. Jisoo used these days for the HUD, the package spec, the README draft and the test plan |
 | Nov 29 | Everything connected in one day: PRs #19, #20 and #21 reviewed and merged | We kept the new date, and Monday Nov 30 stayed free for packaging |
 | Nov 30 | Full `config.json`: every key, slower cats, 10 levels from small to big | Easier to change during the defense, and the difficulty grows with the level |
-| Nov 30 | Final package and itch.io upload on Nov 30, evaluation on Dec 1 | Last week plan |
+| Nov 30 | Final package and itch.io upload on Nov 30, evaluation on Dec 2 | Last week plan |

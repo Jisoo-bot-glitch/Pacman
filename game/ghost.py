@@ -2,6 +2,7 @@
 
 from game.grid import E, N, S, W, Position
 from game.ghost_ai import next_step, run_away_step
+from game.mover import Mover
 
 CHASE = "chase"
 FRIGHTENED = "frightened"
@@ -9,8 +10,21 @@ EATEN = "eaten"
 BLINK_TIME = 2.0
 
 
-class Ghost:
-    """One ghost: where it is, where it goes, and its state."""
+class Ghost(Mover):
+    """One ghost: a Mover that chases the rabbit or runs away from it.
+
+    Inherits pos, direction, speed, can_go() (the wall rule) and step()
+    from Mover. Adds its name, its spawn corner, its state and timers.
+
+    Attributes:
+        name: "red", "pink", "cyan" or "orange",
+        spawn: corner cell where it starts and comes back after being eaten,
+        state: CHASE, FRIGHTENED or EATEN,
+        frightened_speed: cells per second when frightened,
+        frightened_time: seconds it stays frightened,
+        respawn_time: seconds before an eaten ghost comes back,
+        state_timer: seconds left in the current state
+    """
 
     def __init__(self, name: str,
                  pos: Position,
@@ -28,17 +42,15 @@ class Ghost:
             frightened_time: Seconds a ghost stays frightened.
             respawn_time: Seconds before an eaten ghost comes back.
         """
-        self.name = name
-        self.pos = pos
-        self.spawn = pos
+        super().__init__(pos, speed)
         self.direction = W
+        self.name = name
+        self.spawn = pos
         self.state = CHASE
-        self.speed = speed
         self.frightened_speed = frightened_speed
         self.frightened_time = frightened_time
         self.respawn_time = respawn_time
         self.state_timer = 0.0
-        self._move_timer = 0.0
 
     @property
     def is_blinking(self) -> bool:
@@ -53,8 +65,10 @@ class Ghost:
         """Move one cell toward target when enough time has passed.
 
         Time is collected in _move_timer. Each time it reaches one step
-        (1 / speed seconds), the ghost moves one cell and that step is
-        taken out of the timer, so the leftover time is kept.
+        (1 / speed seconds), the AI picks the next cell, the ghost turns
+        that way, and moves only if can_go() (the wall rule from Mover)
+        allows it. The step is taken out of the timer, so the leftover
+        time is kept.
         A speed of 0 or less means the ghost does not move.
         After moving, direction is set to the way the ghost went.
         If it did not move, direction stays the same.
@@ -87,18 +101,23 @@ class Ghost:
             self._move_timer -= step_time
             old_x, old_y = self.pos
             if self.state == FRIGHTENED:
-                self.pos = run_away_step(maze, self.pos, target)
+                cell = run_away_step(maze, self.pos, target)
             else:
-                self.pos = next_step(maze, self.pos, target)
-            new_x, new_y = self.pos
-            if new_x > old_x:
+                cell = next_step(maze, self.pos, target)
+            x, y = self.pos
+            new_x, new_y = cell
+            if new_x > x:
                 self.direction = E
-            elif new_x < old_x:
+            elif new_x < x:
                 self.direction = W
-            elif new_y > old_y:
+            elif new_y > y:
                 self.direction = S
-            elif new_y < old_y:
+            elif new_y < y:
                 self.direction = N
+            else:
+                return
+            if self.can_go(maze, self.direction):
+                self.step()
 
     def frighten(self) -> None:
         """Make the ghost frightened (the player ate a super-pacgum).
