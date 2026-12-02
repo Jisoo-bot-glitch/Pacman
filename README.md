@@ -323,7 +323,6 @@ pac-man.py → data/config.py (Config)
 - `game/` never imports from `ui/`, so the game logic works and is tested without a window.
 - One owner per file (see [team.md](docs/project_management/team.md)).
 
-<!-- TODO Elvira: check the names of your files and classes when they are done. -->
 
 ## Project Management
 
@@ -351,7 +350,6 @@ Everything is in [docs/project_management/](docs/project_management/):
 - pytest documentation: https://docs.pytest.org/
 - mypy documentation: https://mypy.readthedocs.io/
 
-<!-- TODO Elvira: add the resources you used. -->
 
 ### How AI was used
 
